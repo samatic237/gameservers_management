@@ -10,7 +10,7 @@ from datetime import datetime
 
 SERVER_ID = 1  # Уникальный ID каждого сервера
 CENTRAL_SERVER_URL = "http://127.0.0.1:5000/api/update_load"
-SECRET_KEY = "secret-key"
+SECRET_KEY = "0fbe1eab-252a-4e1d-8d87-8edcc3f1c71f-a3f9e2f5-f451-430d-8fad-0b39ceadee5a"
 
 def encrypt_data(data: dict) -> str:
     """Шифрование данных с использованием AES"""

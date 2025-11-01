@@ -12,7 +12,8 @@ function updateChart() {
             } else {
                 createChart(data);
             }
-        });
+        })
+        .catch(error => console.error('Error loading chart data:', error));
 }
 
 function createChart(data) {
@@ -27,15 +28,33 @@ function createChart(data) {
                 borderColor: 'rgba(75, 192, 192, 1)',
                 backgroundColor: 'rgba(75, 192, 192, 0.2)',
                 borderWidth: 2,
-                tension: 0.1
+                tension: 0.1,
+                fill: true
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             scales: {
                 y: {
                     beginAtZero: true,
-                    max: 100
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        maxTicksLimit: 10
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
                 }
             }
         }
@@ -43,4 +62,7 @@ function createChart(data) {
 }
 
 // Инициализация при загрузке
-document.addEventListener('DOMContentLoaded', updateChart);
+document.addEventListener('DOMContentLoaded', function() {
+    // Даем время на отрисовку DOM
+    setTimeout(updateChart, 100);
+});

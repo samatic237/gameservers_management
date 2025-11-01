@@ -7,6 +7,7 @@ from threading import Thread
 from functools import wraps
 from config import Config
 import time
+import requests
 from datetime import datetime , timedelta
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
@@ -15,6 +16,8 @@ import base64
 app = Flask(__name__)
 app.config.from_object(Config)
 app.secret_key = app.config['SECRET_KEY']
+ARDUINO_IP = app.config['ARDUINO_IP']
+ARDUINO_URL = app.config['ARDUINO_URL']
 
 # Хэширование пароля
 def hash_password(password):
@@ -279,7 +282,10 @@ def admin():
     """).fetchall()
     db.close()
     
-    return render_template('admin.html', servers=servers, registrations=registrations)
+    return render_template('admin.html', 
+                         servers=servers, 
+                         registrations=registrations,
+                         arduino_ip=ARDUINO_IP)  # Добавляем переменную
    
 @app.route('/admin/update_load', methods=['POST'])
 @login_required
@@ -380,6 +386,48 @@ def add_server():
         db.close()
     
     return redirect(url_for('admin'))
+
+@app.route('/admin/arduino')
+@login_required
+def arduino_control():
+    """Страница управления Arduino"""
+    try:
+        # Получаем текущее состояние с Arduino
+        response = requests.get(f"{ARDUINO_URL}/api/status", timeout=5)
+        arduino_data = response.json()
+    except Exception as e:
+        arduino_data = {
+            'relays': [False] * 12,
+            'contactors': [False] * 6,
+            'temperature': None,
+            'humidity': None,
+            'error': str(e)
+        }
+    
+    return render_template('admin_arduino.html', 
+                         arduino_data=arduino_data,
+                         arduino_ip=ARDUINO_IP)
+
+@app.route('/admin/arduino/control', methods=['POST'])
+@login_required
+def arduino_relay_control():
+    """Управление реле на Arduino"""
+    try:
+        relay_id = request.form.get('relay_id')
+        action = request.form.get('action')
+        
+        # Отправляем команду на Arduino
+        response = requests.get(f"{ARDUINO_URL}/api/relay{relay_id}?action={action}", timeout=5)
+        
+        if response.status_code == 200:
+            flash(f'Реле {relay_id} {action}', 'success')
+        else:
+            flash('Ошибка управления реле', 'danger')
+            
+    except Exception as e:
+        flash(f'Ошибка подключения к Arduino: {str(e)}', 'danger')
+    
+    return redirect(url_for('arduino_control'))
 
 @app.route('/')
 def index():

@@ -43,7 +43,18 @@
             </form>
         </div>
     </div>
-
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Arduino управление</h5>
+        </div>
+        <div class="card-body">
+            <p>Управление реле и мониторинг датчиков через Arduino</p>
+            <a href="{{ url_for('arduino_control') }}" class="btn btn-info">
+                📟 Перейти к управлению Arduino
+            </a>
+            <small class="text-muted d-block mt-1">IP: {{ arduino_ip }}</small>
+        </div>
+    </div>
     <div class="card mb-4">
         <div class="card-header">
             <h5>Список серверов</h5>
